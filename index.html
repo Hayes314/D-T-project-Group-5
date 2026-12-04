@@ -2,21 +2,30 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>三主樑加固版 - 普拉特桁架橋 STL</title>
+    <title>三主樑加固版 - 普拉特桁架橋 STL (含施工清單)</title>
     <style>
         body { margin: 0; overflow: hidden; background-color: #2c3e50; font-family: "Microsoft JhengHei", sans-serif; }
+        
+        /* 調整控制面板，使其能容納表格並可滾動 */
         #ui-container {
-            position: absolute; top: 20px; left: 20px; z-index: 100;
-            background: rgba(255, 255, 255, 0.95); padding: 20px;
-            border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); max-width: 360px;
+            position: absolute; top: 15px; left: 15px; z-index: 100;
+            background: rgba(255, 255, 255, 0.95); padding: 15px;
+            border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); 
+            max-width: 480px; max-height: 90vh; overflow-y: auto;
         }
-        h1 { margin: 0 0 10px 0; font-size: 18px; color: #333; border-bottom: 2px solid #e67e22; padding-bottom: 5px; }
-        p { margin: 5px 0; font-size: 13px; color: #555; line-height: 1.5; }
-        .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 10px; font-size: 12px; }
-        .color-box { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #000; vertical-align: middle; }
+        
+        h1 { margin: 0 0 5px 0; font-size: 18px; color: #333; border-bottom: 2px solid #e67e22; padding-bottom: 5px; }
+        p { margin: 3px 0; font-size: 12px; color: #555; line-height: 1.4; }
+        
+        /* 表格樣式 */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+        th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
+        th { background-color: #f2f2f2; color: #333; font-weight: bold; }
+        .color-box { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border: 1px solid #000; vertical-align: middle; }
+
         button {
             margin-top: 15px; padding: 12px 20px; background-color: #27ae60; color: white;
-            border: none; border-radius: 4px; font-size: 16px; cursor: pointer;
+            border: none; border-radius: 4px; font-size: 15px; cursor: pointer;
             transition: background 0.3s; width: 100%; font-weight: bold;
         }
         button:hover { background-color: #2ecc71; }
@@ -28,15 +37,73 @@
 <body>
     <div id="ui-container">
         <h1>三主樑普拉特桁架橋</h1>
-        <p><strong>結構:</strong> 左、中、右三根縱樑，中間絕不懸空。</p>
         <p><strong>總長度:</strong> 1100mm (主橋500 + 引橋300*2)</p>
         <p><strong>橋面寬/高:</strong> 380mm / 100mm</p>
-        <div class="legend">
-            <div><span class="color-box" style="background:#d4a373;"></span>500mm 主樑</div>
-            <div><span class="color-box" style="background:#e74c3c;"></span>90mm 垂直柱</div>
-            <div><span class="color-box" style="background:#3498db;"></span>135mm 斜撐</div>
-            <div><span class="color-box" style="background:#2ecc71;"></span>380mm 橫樑</div>
-        </div>
+        <p><strong>結構:</strong> 左、中、右三根縱樑，中間絕不懸空。</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>顏色</th>
+                    <th>長度</th>
+                    <th>零件位置</th>
+                    <th>數量</th>
+                    <th>裁切建議</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="color-box" style="background:#d4a373;"></span>木色</td>
+                    <td>500 mm</td>
+                    <td>主橋主樑 (左、中、右)</td>
+                    <td>12 根</td>
+                    <td>1 根 1m 對半切</td>
+                </tr>
+                <tr>
+                    <td><span class="color-box" style="background:#e74c3c;"></span>紅色</td>
+                    <td>90 mm</td>
+                    <td>兩側垂直立柱</td>
+                    <td>22 根</td>
+                    <td>從 1m 木棍裁切</td>
+                </tr>
+                <tr>
+                    <td><span class="color-box" style="background:#3498db;"></span>藍色</td>
+                    <td>135 mm</td>
+                    <td>兩側 X 型斜撐</td>
+                    <td>20 根</td>
+                    <td>從 1m 木棍裁切</td>
+                </tr>
+                <tr>
+                    <td><span class="color-box" style="background:#2ecc71;"></span>綠色</td>
+                    <td>380 mm</td>
+                    <td>橋面橫樑 (排骨架)</td>
+                    <td>16 根</td>
+                    <td>從 1m 木棍裁切</td>
+                </tr>
+                <tr>
+                    <td><span class="color-box" style="background:#f1c40f;"></span>黃色</td>
+                    <td>315 mm</td>
+                    <td>引橋側邊斜樑</td>
+                    <td>4 根</td>
+                    <td>從 1m 木棍裁切</td>
+                </tr>
+                <tr>
+                    <td><span class="color-box" style="background:#9b59b6;"></span>紫色</td>
+                    <td>100 mm</td>
+                    <td>引橋底柱/接合柱</td>
+                    <td>8 根</td>
+                    <td>從 1m 木棍裁切</td>
+                </tr>
+                <tr>
+                    <td><span class="color-box" style="background:#333333;"></span>黑色</td>
+                    <td>30 mm</td>
+                    <td>護欄短柱</td>
+                    <td>12 根</td>
+                    <td>從 1m 木棍裁切</td>
+                </tr>
+            </tbody>
+        </table>
+
         <button id="downloadBtn">下載 .STL 模型</button>
     </div>
 
@@ -60,7 +127,7 @@
         let scene, camera, renderer, controls;
         const bridgeGroup = new THREE.Group();
 
-        // 顏色定義
+        // 顏色定義 (與表格對應)
         const C_MAIN = 0xd4a373;   // 500mm
         const C_VERT = 0xe74c3c;   // 90mm 垂直
         const C_DIAG = 0x3498db;   // 135mm 斜撐
@@ -99,7 +166,7 @@
         function createStick(p1, p2, color) {
             const distance = p1.distanceTo(p2);
             if (distance < 0.1) return;
-            const geometry = new THREE.BoxGeometry(distance + 1, STICK_T, STICK_T);
+            const geometry = new THREE.BoxGeometry(distance + 1, STICK_T, STICK_T); // +1mm 微交疊
             const material = new THREE.MeshStandardMaterial({ color: color, roughness: 0.9 });
             const mesh = new THREE.Mesh(geometry, material);
             
@@ -125,14 +192,12 @@
             const deckBottomY = DECK_Y - FOAM_T; 
             const trussBottomY = deckBottomY - TRUSS_H; 
 
-            // ==========================================
-            // 1. 建立兩側普拉特桁架
-            // ==========================================
+            // 1. 兩側普拉特桁架
             for (let side = -1; side <= 1; side += 2) {
                 const zPos = side * (halfW - STICK_T/2); 
                 const zPlate = zPos + side * (STICK_T/2 + FOAM_T/2); 
 
-                // 左右主縱樑 (500mm)
+                // 主縱樑 (500mm)
                 createStick(new THREE.Vector3(startX, deckBottomY, zPos), new THREE.Vector3(-startX, deckBottomY, zPos), C_MAIN);
                 createStick(new THREE.Vector3(startX, trussBottomY, zPos), new THREE.Vector3(-startX, trussBottomY, zPos), C_MAIN);
 
@@ -146,7 +211,7 @@
                     createFoamPlate(new THREE.Vector3(x, deckBottomY, zPlate), 40, side);
                     createFoamPlate(new THREE.Vector3(x, trussBottomY, zPlate), 40, side);
 
-                    // 交叉斜撐 (135mm)
+                    // X型斜撐 (135mm)
                     if (i < NUM_PANELS) {
                         const nextX = x + PANEL_L;
                         createStick(new THREE.Vector3(x, trussBottomY, zPos), new THREE.Vector3(nextX, deckBottomY, zPos), C_DIAG);
@@ -156,33 +221,23 @@
                 }
             }
 
-            // ==========================================
-            // 2. 新增：橋面正中央的「第三根主樑」
-            // ==========================================
-            // 中央上縱樑 (直接貼在橋面發泡膠板下方)
+            // 2. 中央第三主樑
             createStick(new THREE.Vector3(startX, deckBottomY, 0), new THREE.Vector3(-startX, deckBottomY, 0), C_MAIN);
-            // 中央下縱樑 (與兩側底樑齊平)
             createStick(new THREE.Vector3(startX, trussBottomY, 0), new THREE.Vector3(-startX, trussBottomY, 0), C_MAIN);
             
-            // 中央縱樑與橫樑交接處的垂直短柱 (90mm) - 確保力量傳導
             for (let i = 0; i <= NUM_PANELS; i++) {
                 const x = startX + (i * PANEL_L);
                 createStick(new THREE.Vector3(x, trussBottomY, 0), new THREE.Vector3(x, deckBottomY, 0), C_VERT);
-                // 中央節點夾板 (十字交叉)
                 createFoamPlate(new THREE.Vector3(x, deckBottomY, 0), 30, 0);
             }
 
-            // ==========================================
-            // 3. 底部與橋面橫樑 (把三根主樑串聯起來)
-            // ==========================================
+            // 3. 底部與橋面橫樑
             for (let i = 0; i <= NUM_PANELS; i++) {
                 const x = startX + (i * PANEL_L);
-                // 底部大橫樑 (380mm)，貫穿左、中、右三樑
                 createStick(new THREE.Vector3(x, trussBottomY, -halfW + STICK_T), new THREE.Vector3(x, trussBottomY, halfW - STICK_T), C_CROSS);
             }
 
             for (let x = startX; x <= -startX; x += 100) {
-                // 橋面排骨架 (380mm)
                 createStick(new THREE.Vector3(x, deckBottomY, -halfW), new THREE.Vector3(x, deckBottomY, halfW), C_CROSS);
                 
                 // 護欄短柱 (30mm)
@@ -194,16 +249,14 @@
             createStick(new THREE.Vector3(startX, DECK_Y + 30, -halfW + 5), new THREE.Vector3(-startX, DECK_Y + 30, -halfW + 5), C_MAIN);
             createStick(new THREE.Vector3(startX, DECK_Y + 30, halfW - 5), new THREE.Vector3(-startX, DECK_Y + 30, halfW - 5), C_MAIN);
 
-            // 鋪設橋面發泡膠
+            // 橋面發泡膠
             const deckGeo = new THREE.BoxGeometry(L_MAIN, FOAM_T, W);
             const deckMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
             const deckMesh = new THREE.Mesh(deckGeo, deckMat);
             deckMesh.position.set(0, DECK_Y - FOAM_T/2, 0);
             bridgeGroup.add(deckMesh);
 
-            // ==========================================
-            // 4. 建立引橋 (加入中央縱樑)
-            // ==========================================
+            // 4. 引橋
             buildRamp(-L_MAIN/2, -1);
             buildRamp(L_MAIN/2, 1);
         }
@@ -217,7 +270,6 @@
             const centerY = startY / 2;
             const endX = connectionX + (direction * L_RAMP);
 
-            // 1. 引橋發泡膠坡面
             const rampGeo = new THREE.BoxGeometry(slopeLen, FOAM_T, W);
             const rampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
             const rampMesh = new THREE.Mesh(rampGeo, rampMat);
@@ -225,22 +277,18 @@
             rampMesh.rotation.z = (direction === -1) ? angle : -angle;
             bridgeGroup.add(rampMesh);
 
-            // 2. 引橋側邊主斜樑 (315mm)
+            // 引橋斜樑 (315mm)
             createStick(new THREE.Vector3(connectionX, startY, -W/2), new THREE.Vector3(endX, 0, -W/2), C_RAMP);
             createStick(new THREE.Vector3(connectionX, startY, W/2), new THREE.Vector3(endX, 0, W/2), C_RAMP);
-            
-            // 引橋中央主斜樑 (第三根，正中間)
             createStick(new THREE.Vector3(connectionX, startY, 0), new THREE.Vector3(endX, 0, 0), C_RAMP);
 
-            // 3. 引橋內部支撐
             const midX = connectionX + (direction * L_RAMP / 2);
-            // 兩側垂直柱
-            createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, startY/2, -W/2), C_VERT);
-            createStick(new THREE.Vector3(midX, 0, W/2), new THREE.Vector3(midX, startY/2, W/2), C_VERT);
-            // 中央垂直柱
-            createStick(new THREE.Vector3(midX, 0, 0), new THREE.Vector3(midX, startY/2, 0), C_VERT);
+            // 引橋底柱 (100mm)
+            createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, startY/2, -W/2), 0x9b59b6);
+            createStick(new THREE.Vector3(midX, 0, W/2), new THREE.Vector3(midX, startY/2, W/2), 0x9b59b6);
+            createStick(new THREE.Vector3(midX, 0, 0), new THREE.Vector3(midX, startY/2, 0), 0x9b59b6);
             
-            // 4. 底部橫向固定 (380mm)
+            // 底部橫樑 (380mm)
             createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, 0, W/2), C_CROSS);
             createStick(new THREE.Vector3(connectionX, 0, -W/2), new THREE.Vector3(connectionX, 0, W/2), C_CROSS);
             createStick(new THREE.Vector3(endX, 0, -W/2), new THREE.Vector3(endX, 0, W/2), C_CROSS);
