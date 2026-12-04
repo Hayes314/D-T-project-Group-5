@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>平緩引橋 - 極致穩固下承式桁架橋</title>
+    <title>純三角形 - 華倫式下承桁架橋 STL</title>
     <style>
         body { margin: 0; overflow: hidden; background-color: #2c3e50; font-family: "Microsoft JhengHei", sans-serif; }
         #ui-container {
@@ -27,18 +27,16 @@
 </head>
 <body>
     <div id="ui-container">
-        <h1>平緩引橋桁架橋 (18.4°)</h1>
+        <h1>純三角形華倫式桁架橋</h1>
+        <p><strong>結構特點:</strong> 無垂直柱，全由三角形組成，抗剪力極強。</p>
         <p><strong>總長度:</strong> 1100mm (主橋500 + 引橋300*2)</p>
-        <p><strong>橋面寬度:</strong> 380mm (\(\le\) 40cm)</p>
-        <p><strong>橋面高度:</strong> 100mm (符合 \(\ge\) 10cm)</p>
-        <p><strong>引橋坡度:</strong> 18.4 度 (極易通行)</p>
+        <p><strong>橋面寬/高:</strong> 380mm / 100mm</p>
+        <p><strong>引橋坡度:</strong> 18.4°</p>
         <div class="legend">
-            <div><span class="color-box" style="background:#d4a373;"></span>500mm 縱樑</div>
-            <div><span class="color-box" style="background:#e74c3c;"></span>100mm 立柱</div>
-            <div><span class="color-box" style="background:#3498db;"></span>140mm 斜撐</div>
+            <div><span class="color-box" style="background:#d4a373;"></span>500mm 主樑</div>
+            <div><span class="color-box" style="background:#3498db;"></span>142mm 斜撐</div>
             <div><span class="color-box" style="background:#2ecc71;"></span>380mm 橫樑</div>
-            <div><span class="color-box" style="background:#f1c40f;"></span>315mm 引橋斜樑</div>
-            <div><span class="color-box" style="background:#9b59b6;"></span>100mm 引橋柱</div>
+            <div><span class="color-box" style="background:#f1c40f;"></span>315mm 引橋</div>
         </div>
         <button id="downloadBtn">下載 .STL 模型</button>
     </div>
@@ -47,30 +45,28 @@
         // ==========================================
         // 核心參數 (單位：mm)
         // ==========================================
-        const L_MAIN = 500;     // 主橋平直段長度
+        const L_MAIN = 500;     // 主橋長度
         const L_RAMP = 300;     // 引橋水平長度
         const W = 380;          // 橋面總寬度
         
         const STICK_T = 10;     // 木棍厚度
         const FOAM_T = 5;       // 發泡膠板厚度
         
-        const DECK_Y = 100;     // 橋面離地高度 (符合 >= 100mm)
-        const TRUSS_H = 90;     // 桁架高度 (扣除木板與木棍厚度)
+        const DECK_Y = 100;     // 橋面離地高度
+        const TRUSS_H = 90;     // 桁架高度 (留10mm給上弦木棍)
         
-        const NUM_PANELS = 5;   // 主橋分為 5 個區段 (每段 100mm)
-        const PANEL_L = L_MAIN / NUM_PANELS;
+        const NUM_PANELS = 5;   // 主橋分為 5 個三角形區段
+        const PANEL_L = L_MAIN / NUM_PANELS; // 每段 100mm
 
         let scene, camera, renderer, controls;
         const bridgeGroup = new THREE.Group();
 
         // 顏色定義
         const C_MAIN = 0xd4a373;   // 500mm
-        const C_VERT = 0xe74c3c;   // 100mm
-        const C_DIAG = 0x3498db;   // 140mm
+        const C_DIAG = 0x3498db;   // 142mm
         const C_CROSS = 0x2ecc71;  // 380mm
-        const C_RAMP_DIAG = 0xf1c40f; // 315mm
-        const C_RAMP_VERT = 0x9b59b6; // 100mm
-        const C_FOAM = 0xf0f4f8;   // 發泡膠板
+        const C_RAMP = 0xf1c40f;   // 315mm
+        const C_FOAM = 0xf0f4f8;   // 發泡膠
 
         init();
         buildBridge();
@@ -113,13 +109,31 @@
             bridgeGroup.add(mesh);
         }
 
-        function createFoamPlate(position, size) {
-            const geometry = new THREE.BoxGeometry(size, size, FOAM_T);
+        // 建立三角形發泡膠夾板
+        function createTrianglePlate(position, size, side) {
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.lineTo(size, 0);
+            shape.lineTo(size/2, size);
+            shape.lineTo(0, 0);
+            
+            const extrudeSettings = { depth: FOAM_T, bevelEnabled: false };
+            const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
             const material = new THREE.MeshStandardMaterial({ 
                 color: C_FOAM, roughness: 0.95, transparent: true, opacity: 0.85
             });
             const mesh = new THREE.Mesh(geometry, material);
+            
+            // 調整中心點與位置
             mesh.position.copy(position);
+            mesh.position.x -= size/2;
+            mesh.position.y -= size/2;
+            
+            // 根據左右側調整旋轉與深度方向
+            if (side === 1) {
+                mesh.rotation.y = Math.PI;
+                mesh.position.z += FOAM_T;
+            }
             bridgeGroup.add(mesh);
         }
 
@@ -129,49 +143,46 @@
             const deckBottomY = DECK_Y - FOAM_T; 
             const trussBottomY = deckBottomY - TRUSS_H; 
 
-            // 1. 建立兩側下承式桁架
+            // 1. 建立兩側純三角形桁架
             for (let side = -1; side <= 1; side += 2) {
                 const zPos = side * (halfW - STICK_T/2); 
+                const zPlate = zPos + side * (STICK_T/2 + FOAM_T/2); // 夾板貼在外側
 
-                // (1) 上下主縱樑 (500mm)
+                // (1) 上下主樑 (500mm)
                 createStick(new THREE.Vector3(startX, deckBottomY, zPos), new THREE.Vector3(-startX, deckBottomY, zPos), C_MAIN);
                 createStick(new THREE.Vector3(startX, trussBottomY, zPos), new THREE.Vector3(-startX, trussBottomY, zPos), C_MAIN);
 
+                // (2) 連續 V 型斜撐 (純三角形，無垂直柱)
+                for (let i = 0; i < NUM_PANELS; i++) {
+                    const x1 = startX + (i * PANEL_L);
+                    const x2 = x1 + PANEL_L;
+                    
+                    if (i % 2 === 0) {
+                        // 左上到右下
+                        createStick(new THREE.Vector3(x1, deckBottomY, zPos), new THREE.Vector3(x2, trussBottomY, zPos), C_DIAG);
+                    } else {
+                        // 左下到右上
+                        createStick(new THREE.Vector3(x1, trussBottomY, zPos), new THREE.Vector3(x2, deckBottomY, zPos), C_DIAG);
+                    }
+                }
+                
+                // 在每個節點（頂部與底部）貼上三角形夾板加固
                 for (let i = 0; i <= NUM_PANELS; i++) {
                     const x = startX + (i * PANEL_L);
-                    
-                    // (2) 垂直立柱 (100mm)
-                    createStick(new THREE.Vector3(x, trussBottomY, zPos), new THREE.Vector3(x, deckBottomY, zPos), C_VERT);
-
-                    // 發泡膠夾板
-                    const gSize = 30;
-                    createFoamPlate(new THREE.Vector3(x, deckBottomY, zPos + side * (STICK_T/2 + FOAM_T/2)), gSize);
-                    createFoamPlate(new THREE.Vector3(x, trussBottomY, zPos + side * (STICK_T/2 + FOAM_T/2)), gSize);
-
-                    // (3) X 型交叉斜撐 (140mm)
-                    if (i < NUM_PANELS) {
-                        const nextX = x + PANEL_L;
-                        createStick(new THREE.Vector3(x, trussBottomY, zPos), new THREE.Vector3(nextX, deckBottomY, zPos), C_DIAG);
-                        createStick(new THREE.Vector3(x, deckBottomY, zPos), new THREE.Vector3(nextX, trussBottomY, zPos), C_DIAG);
-
-                        createFoamPlate(new THREE.Vector3(x + PANEL_L/2, trussBottomY + TRUSS_H/2, zPos + side * (STICK_T/2 + FOAM_T/2)), 25);
-                    }
+                    // 頂部節點
+                    if (i < NUM_PANELS) createTrianglePlate(new THREE.Vector3(x, deckBottomY, zPlate), 40, side);
+                    // 底部節點
+                    if (i < NUM_PANELS) createTrianglePlate(new THREE.Vector3(x, trussBottomY, zPlate), 40, side);
                 }
             }
 
-            // 2. 底部橫樑與抗扭 X 型撐
+            // 2. 底部橫樑與抗扭 (純橫樑，不影響側面三角形)
             for (let i = 0; i <= NUM_PANELS; i++) {
                 const x = startX + (i * PANEL_L);
                 createStick(new THREE.Vector3(x, trussBottomY, -halfW + STICK_T), new THREE.Vector3(x, trussBottomY, halfW - STICK_T), C_CROSS);
             }
-            for (let i = 0; i < NUM_PANELS; i++) {
-                const x = startX + (i * PANEL_L);
-                const nextX = x + PANEL_L;
-                createStick(new THREE.Vector3(x, trussBottomY, -halfW + STICK_T), new THREE.Vector3(nextX, trussBottomY, halfW - STICK_T), C_CROSS);
-                createStick(new THREE.Vector3(x, trussBottomY, halfW - STICK_T), new THREE.Vector3(nextX, trussBottomY, -halfW + STICK_T), C_CROSS);
-            }
 
-            // 3. 橋面骨架與發泡膠板
+            // 3. 橋面排骨架與防撞護欄
             for (let x = startX; x <= -startX; x += 100) {
                 createStick(new THREE.Vector3(x, deckBottomY, -halfW), new THREE.Vector3(x, deckBottomY, halfW), C_CROSS);
                 
@@ -184,20 +195,20 @@
             createStick(new THREE.Vector3(startX, DECK_Y + 30, -halfW + 5), new THREE.Vector3(-startX, DECK_Y + 30, -halfW + 5), C_MAIN);
             createStick(new THREE.Vector3(startX, DECK_Y + 30, halfW - 5), new THREE.Vector3(-startX, DECK_Y + 30, halfW - 5), C_MAIN);
 
+            // 發泡膠橋面
             const deckGeo = new THREE.BoxGeometry(L_MAIN, FOAM_T, W);
             const deckMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
             const deckMesh = new THREE.Mesh(deckGeo, deckMat);
             deckMesh.position.set(0, DECK_Y - FOAM_T/2, 0);
             bridgeGroup.add(deckMesh);
 
-            // 4. 建立平緩引橋
+            // 4. 建立引橋
             buildRamp(-L_MAIN/2, -1);
             buildRamp(L_MAIN/2, 1);
         }
 
         function buildRamp(connectionX, direction) {
             const startY = DECK_Y;
-            const endY = 0;
             const slopeLen = Math.sqrt(L_RAMP * L_RAMP + startY * startY); // 約 316mm
             const angle = Math.atan2(startY, L_RAMP);
             
@@ -214,22 +225,24 @@
             bridgeGroup.add(rampMesh);
 
             // 2. 引橋側邊主斜樑 (315mm)
-            createStick(new THREE.Vector3(connectionX, startY, -W/2), new THREE.Vector3(endX, 0, -W/2), C_RAMP_DIAG);
-            createStick(new THREE.Vector3(connectionX, startY, W/2), new THREE.Vector3(endX, 0, W/2), C_RAMP_DIAG);
+            createStick(new THREE.Vector3(connectionX, startY, -W/2), new THREE.Vector3(endX, 0, -W/2), C_RAMP);
+            createStick(new THREE.Vector3(connectionX, startY, W/2), new THREE.Vector3(endX, 0, W/2), C_RAMP);
 
-            // 3. 引橋支撐柱 (100mm)
-            // 中段支撐
+            // 3. 引橋內部斜撐 (純三角形，無垂直柱)
             const midX = connectionX + (direction * L_RAMP / 2);
-            createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, startY/2, -W/2), C_RAMP_VERT);
-            createStick(new THREE.Vector3(midX, 0, W/2), new THREE.Vector3(midX, startY/2, W/2), C_RAMP_VERT);
-            // 末端支撐 (與主橋接合處)
-            createStick(new THREE.Vector3(connectionX, 0, -W/2), new THREE.Vector3(connectionX, startY, -W/2), C_RAMP_VERT);
-            createStick(new THREE.Vector3(connectionX, 0, W/2), new THREE.Vector3(connectionX, startY, W/2), C_RAMP_VERT);
+            createStick(new THREE.Vector3(endX, 0, -W/2), new THREE.Vector3(connectionX, startY/2, -W/2), C_RAMP);
+            createStick(new THREE.Vector3(endX, 0, W/2), new THREE.Vector3(connectionX, startY/2, W/2), C_RAMP);
             
             // 4. 底部橫向固定 (380mm)
             createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, 0, W/2), C_CROSS);
             createStick(new THREE.Vector3(connectionX, 0, -W/2), new THREE.Vector3(connectionX, 0, W/2), C_CROSS);
             createStick(new THREE.Vector3(endX, 0, -W/2), new THREE.Vector3(endX, 0, W/2), C_CROSS);
+            
+            // 5. 引橋側面也貼上三角形夾板
+            const zPlateL = -W/2 + STICK_T/2 + FOAM_T/2;
+            const zPlateR = W/2 - STICK_T/2 - FOAM_T/2;
+            createTrianglePlate(new THREE.Vector3(connectionX, 0, zPlateL), 50, -1);
+            createTrianglePlate(new THREE.Vector3(connectionX, 0, zPlateR), 50, 1);
         }
 
         document.getElementById('downloadBtn').addEventListener('click', () => {
@@ -239,7 +252,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'smooth_ramp_bridge.stl';
+            link.download = 'pure_triangle_bridge.stl';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
