@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>普拉特桁架 - 中間加固貼合版 STL</title>
+    <title>三主樑加固版 - 普拉特桁架橋 STL</title>
     <style>
         body { margin: 0; overflow: hidden; background-color: #2c3e50; font-family: "Microsoft JhengHei", sans-serif; }
         #ui-container {
@@ -27,11 +27,10 @@
 </head>
 <body>
     <div id="ui-container">
-        <h1>普拉特桁架橋 (跨中加固)</h1>
+        <h1>三主樑普拉特桁架橋</h1>
+        <p><strong>結構:</strong> 左、中、右三根縱樑，中間絕不懸空。</p>
         <p><strong>總長度:</strong> 1100mm (主橋500 + 引橋300*2)</p>
-        <p><strong>結構:</strong> 垂直立柱 + X型斜撐，保證中間不下陷。</p>
         <p><strong>橋面寬/高:</strong> 380mm / 100mm</p>
-        <p><strong>引橋坡度:</strong> 18.4°</p>
         <div class="legend">
             <div><span class="color-box" style="background:#d4a373;"></span>500mm 主樑</div>
             <div><span class="color-box" style="background:#e74c3c;"></span>90mm 垂直柱</div>
@@ -53,7 +52,7 @@
         const FOAM_T = 5;       
         
         const DECK_Y = 100;     
-        const TRUSS_H = 80;     // 留 20mm 給橋面與底部木棍厚度
+        const TRUSS_H = 80;     
         
         const NUM_PANELS = 5;   
         const PANEL_L = L_MAIN / NUM_PANELS; // 100mm
@@ -97,11 +96,10 @@
             scene.add(bridgeGroup);
         }
 
-        // 精準建立木棍 (端點完美對接)
         function createStick(p1, p2, color) {
             const distance = p1.distanceTo(p2);
             if (distance < 0.1) return;
-            const geometry = new THREE.BoxGeometry(distance + 1, STICK_T, STICK_T); // 加1mm讓接頭微交疊，保證貼合
+            const geometry = new THREE.BoxGeometry(distance + 1, STICK_T, STICK_T);
             const material = new THREE.MeshStandardMaterial({ color: color, roughness: 0.9 });
             const mesh = new THREE.Mesh(geometry, material);
             
@@ -111,7 +109,6 @@
             bridgeGroup.add(mesh);
         }
 
-        // 建立發泡膠加固夾板 (完美貼合木棍側面)
         function createFoamPlate(position, size, side) {
             const geometry = new THREE.BoxGeometry(size, size, FOAM_T);
             const material = new THREE.MeshStandardMaterial({ 
@@ -129,55 +126,63 @@
             const trussBottomY = deckBottomY - TRUSS_H; 
 
             // ==========================================
-            // 1. 建立兩側普拉特桁架 (垂直 + 斜撐)
+            // 1. 建立兩側普拉特桁架
             // ==========================================
             for (let side = -1; side <= 1; side += 2) {
                 const zPos = side * (halfW - STICK_T/2); 
                 const zPlate = zPos + side * (STICK_T/2 + FOAM_T/2); 
 
-                // (1) 上下主縱樑 (500mm)
+                // 左右主縱樑 (500mm)
                 createStick(new THREE.Vector3(startX, deckBottomY, zPos), new THREE.Vector3(-startX, deckBottomY, zPos), C_MAIN);
                 createStick(new THREE.Vector3(startX, trussBottomY, zPos), new THREE.Vector3(-startX, trussBottomY, zPos), C_MAIN);
 
                 for (let i = 0; i <= NUM_PANELS; i++) {
                     const x = startX + (i * PANEL_L);
                     
-                    // (2) 垂直立柱 (90mm) - 中間(X=0)的柱子特別加粗表示穩固
-                    const isCenter = (i === Math.floor(NUM_PANELS/2));
-                    const vColor = isCenter ? 0x8e44ad : C_VERT; // 中間柱子用紫色區分
-                    createStick(new THREE.Vector3(x, trussBottomY, zPos), new THREE.Vector3(x, deckBottomY, zPos), vColor);
+                    // 垂直立柱 (90mm)
+                    createStick(new THREE.Vector3(x, trussBottomY, zPos), new THREE.Vector3(x, deckBottomY, zPos), C_VERT);
 
-                    // 節點發泡膠夾板 (加大至 40x40mm，確保夠黏)
+                    // 節點發泡膠夾板
                     createFoamPlate(new THREE.Vector3(x, deckBottomY, zPlate), 40, side);
                     createFoamPlate(new THREE.Vector3(x, trussBottomY, zPlate), 40, side);
 
-                    // (3) 交叉斜撐 (135mm)
+                    // 交叉斜撐 (135mm)
                     if (i < NUM_PANELS) {
                         const nextX = x + PANEL_L;
-                        // X 型交叉
                         createStick(new THREE.Vector3(x, trussBottomY, zPos), new THREE.Vector3(nextX, deckBottomY, zPos), C_DIAG);
                         createStick(new THREE.Vector3(x, deckBottomY, zPos), new THREE.Vector3(nextX, trussBottomY, zPos), C_DIAG);
-
-                        // 交叉點中心加固板
                         createFoamPlate(new THREE.Vector3(x + PANEL_L/2, trussBottomY + TRUSS_H/2, zPlate), 30, side);
                     }
                 }
             }
 
             // ==========================================
-            // 2. 底部橫樑與抗扭 (把兩片側牆連起來)
+            // 2. 新增：橋面正中央的「第三根主樑」
             // ==========================================
+            // 中央上縱樑 (直接貼在橋面發泡膠板下方)
+            createStick(new THREE.Vector3(startX, deckBottomY, 0), new THREE.Vector3(-startX, deckBottomY, 0), C_MAIN);
+            // 中央下縱樑 (與兩側底樑齊平)
+            createStick(new THREE.Vector3(startX, trussBottomY, 0), new THREE.Vector3(-startX, trussBottomY, 0), C_MAIN);
+            
+            // 中央縱樑與橫樑交接處的垂直短柱 (90mm) - 確保力量傳導
             for (let i = 0; i <= NUM_PANELS; i++) {
                 const x = startX + (i * PANEL_L);
-                // 底部橫向主樑
-                createStick(new THREE.Vector3(x, trussBottomY, -halfW + STICK_T), new THREE.Vector3(x, trussBottomY, halfW - STICK_T), C_CROSS);
+                createStick(new THREE.Vector3(x, trussBottomY, 0), new THREE.Vector3(x, deckBottomY, 0), C_VERT);
+                // 中央節點夾板 (十字交叉)
+                createFoamPlate(new THREE.Vector3(x, deckBottomY, 0), 30, 0);
             }
 
             // ==========================================
-            // 3. 橋面骨架與防撞護欄
+            // 3. 底部與橋面橫樑 (把三根主樑串聯起來)
             // ==========================================
+            for (let i = 0; i <= NUM_PANELS; i++) {
+                const x = startX + (i * PANEL_L);
+                // 底部大橫樑 (380mm)，貫穿左、中、右三樑
+                createStick(new THREE.Vector3(x, trussBottomY, -halfW + STICK_T), new THREE.Vector3(x, trussBottomY, halfW - STICK_T), C_CROSS);
+            }
+
             for (let x = startX; x <= -startX; x += 100) {
-                // 密集排骨架 (保護發泡膠板)
+                // 橋面排骨架 (380mm)
                 createStick(new THREE.Vector3(x, deckBottomY, -halfW), new THREE.Vector3(x, deckBottomY, halfW), C_CROSS);
                 
                 // 護欄短柱 (30mm)
@@ -197,7 +202,7 @@
             bridgeGroup.add(deckMesh);
 
             // ==========================================
-            // 4. 建立引橋 (平緩 18.4 度)
+            // 4. 建立引橋 (加入中央縱樑)
             // ==========================================
             buildRamp(-L_MAIN/2, -1);
             buildRamp(L_MAIN/2, 1);
@@ -205,7 +210,7 @@
 
         function buildRamp(connectionX, direction) {
             const startY = DECK_Y;
-            const slopeLen = Math.sqrt(L_RAMP * L_RAMP + startY * startY); // 約 316mm
+            const slopeLen = Math.sqrt(L_RAMP * L_RAMP + startY * startY); 
             const angle = Math.atan2(startY, L_RAMP);
             
             const centerX = connectionX + (direction * L_RAMP / 2);
@@ -223,15 +228,17 @@
             // 2. 引橋側邊主斜樑 (315mm)
             createStick(new THREE.Vector3(connectionX, startY, -W/2), new THREE.Vector3(endX, 0, -W/2), C_RAMP);
             createStick(new THREE.Vector3(connectionX, startY, W/2), new THREE.Vector3(endX, 0, W/2), C_RAMP);
+            
+            // 引橋中央主斜樑 (第三根，正中間)
+            createStick(new THREE.Vector3(connectionX, startY, 0), new THREE.Vector3(endX, 0, 0), C_RAMP);
 
-            // 3. 引橋內部支撐 (垂直柱 + 斜撐，保持貼合)
+            // 3. 引橋內部支撐
             const midX = connectionX + (direction * L_RAMP / 2);
-            // 垂直柱
+            // 兩側垂直柱
             createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, startY/2, -W/2), C_VERT);
             createStick(new THREE.Vector3(midX, 0, W/2), new THREE.Vector3(midX, startY/2, W/2), C_VERT);
-            // 斜撐
-            createStick(new THREE.Vector3(endX, 0, -W/2), new THREE.Vector3(connectionX, startY/2, -W/2), C_DIAG);
-            createStick(new THREE.Vector3(endX, 0, W/2), new THREE.Vector3(connectionX, startY/2, W/2), C_DIAG);
+            // 中央垂直柱
+            createStick(new THREE.Vector3(midX, 0, 0), new THREE.Vector3(midX, startY/2, 0), C_VERT);
             
             // 4. 底部橫向固定 (380mm)
             createStick(new THREE.Vector3(midX, 0, -W/2), new THREE.Vector3(midX, 0, W/2), C_CROSS);
@@ -246,7 +253,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'pratt_truss_bridge.stl';
+            link.download = 'triple_girder_bridge.stl';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
